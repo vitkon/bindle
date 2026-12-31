@@ -75,3 +75,7 @@ node test.mjs
 ```
 
 Set `CHROME` to the browser's path if it is not in `/Applications`.
+
+## License
+
+[MIT](LICENSE). It covers Bindle's own code and artwork, not the books you save with it.
