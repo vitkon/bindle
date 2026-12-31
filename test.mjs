@@ -24,8 +24,9 @@ const book = {
 const paths = Object.keys(book);
 const size = (p) => Buffer.byteLength(book[p]);
 
-async function run({ format = 'epub', truncate = false, broken = false, page = '/library/view/turnips/123/' } = {}) {
+async function run({ format = 'epub', ai = '', press = 0, truncate = false, broken = false, page = '/library/view/turnips/123/' } = {}) {
   let finish;
+  let notice;
   const result = new Promise((resolve) => (finish = resolve));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
@@ -35,7 +36,9 @@ async function run({ format = 'epub', truncate = false, broken = false, page = '
       const chunks = [];
       for await (const c of req) chunks.push(c);
       res.end();
-      return finish({ kind: url.searchParams.get('kind'), body: Buffer.concat(chunks) });
+      const body = Buffer.concat(chunks);
+      if (body.toString().startsWith('Your book is complete')) return (notice = body.toString()); // the file follows
+      return finish({ kind: url.searchParams.get('kind'), body, notice });
     }
     if (path === '/bindle.js') return res.end(readFileSync(new URL('extension/bindle.js', import.meta.url)));
     if (broken && path.endsWith('.png')) return res.writeHead(500).end();
@@ -63,7 +66,26 @@ async function run({ format = 'epub', truncate = false, broken = false, page = '
           win.print = () => { send('print', win.document.documentElement.outerHTML); win.dispatchEvent(new Event('afterprint')); };
           return win;
         } });
-        globalThis.bindleFormat = '${format}';
+        globalThis.bindleOptions = { format: '${format}', briefs: ${Boolean(ai)} };
+        // A stand-in for Chrome's built-in model
+        globalThis.LanguageModel = class LanguageModel {
+          contextWindow = 3000; // small enough that ch01 has to be read in parts
+          static availability = async () => '${ai}'.replace('broken', 'available');
+          static async create({ monitor }) {
+            monitor({ addEventListener: (_, listener) => listener({ loaded: 0.5 }) });
+            return new LanguageModel();
+          }
+          async clone() { return new LanguageModel(); }
+          destroy() {}
+          async measureContextUsage(text) { return text.length / 4; }
+          async prompt(text, options) {
+            if ('${ai}' === 'broken') throw new Error('model failed');
+            if (text.length > 12000) throw new Error('over the context window');
+            if (!options) { LanguageModel.parts = (LanguageModel.parts ?? 0) + 1; return 'Turnips are <easy>.'; }
+            return JSON.stringify({ summary: 'Growing <easy> turnips & more, from ' + LanguageModel.parts + ' parts.', learn: ['Sow', 'Thin'], terms: ['mulch', 'bolting'] });
+          }
+        };
+        new MutationObserver(() => document.querySelectorAll('#bindle-status button')[${press}]?.click()).observe(document, { childList: true, subtree: true });
       </script><script src="/bindle.js"></script>`);
     }
     res.writeHead(404).end();
@@ -81,12 +103,18 @@ async function run({ format = 'epub', truncate = false, broken = false, page = '
   }
 }
 
-const [ok, pdf, cut, broken, wrong] = await Promise.all([
+const [ok, pdf, cut, broken, wrong, briefs, briefsPdf, fetched, declined, unsupported, failing] = await Promise.all([
   run(),
   run({ format: 'pdf' }),
   run({ truncate: true }),
   run({ format: 'pdf', broken: true }),
   run({ page: '/home/' }),
+  run({ ai: 'available' }),
+  run({ ai: 'available', format: 'pdf' }),
+  run({ ai: 'downloadable' }),
+  run({ ai: 'downloadable', press: 1 }),
+  run({ ai: 'unavailable' }),
+  run({ ai: 'broken' }),
 ]);
 assert.equal(ok.kind, 'Turnips- A-B.epub', ok.body?.toString().slice(0, 300));
 const dir = mkdtempSync(join(tmpdir(), 'epub-out-'));
@@ -127,5 +155,28 @@ assert.equal(broken.kind, 'alert');
 assert.match(broken.body.toString(), /a b\.png did not load/);
 
 assert.match(wrong.body.toString(), /open a book/);
+
+// Chapter briefs
+const chapter = (result, path = 'text/ch01.html') => {
+  assert.match(result.kind, /\.epub$/, result.body?.toString().slice(0, 300));
+  const out = mkdtempSync(join(tmpdir(), 'epub-out-'));
+  writeFileSync(join(out, 'book.epub'), result.body);
+  execFileSync('unzip', ['-q', 'book.epub'], { cwd: out });
+  execFileSync('xmllint', ['--noout', '--nonet', join(out, path)]);
+  return readFileSync(join(out, path)).toString();
+};
+const briefed = chapter(briefs);
+assert.match(briefed, /<body><aside class="bindle-brief"/);
+assert.match(briefed, /Growing &lt;easy&gt; turnips &amp; more, from 2 parts\./);
+assert.match(briefed, /<li>Sow<\/li><li>Thin<\/li>/);
+assert.match(briefed, /mulch, bolting/);
+assert.match(briefed, /Written by AI/);
+assert.doesNotMatch(chapter(briefs, 'ch02.html'), /bindle-brief/, 'short pages get no brief');
+assert.match(chapter(fetched), /bindle-brief/);
+for (const result of [ok, declined, unsupported, failing]) assert.doesNotMatch(chapter(result), /bindle-brief/);
+assert.match(failing.notice, /1 chapter brief\(s\) could not be written/);
+assert.equal(briefs.notice, undefined);
+assert.equal(briefsPdf.kind, 'print');
+assert.equal(briefsPdf.body.toString().match(/bindle-brief/g).length, 1);
 
 console.log('ok', file);

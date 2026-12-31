@@ -9,6 +9,8 @@
       button { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: 6px; font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: #fff; background: #c8283c; }
       button + button { color: #1d2b4f; background: #dfe7f5; }
       button:focus-visible { outline: 3px solid #1d2b4f; outline-offset: 2px; }
+      label { display: flex; gap: 8px; margin-top: 14px; font-weight: 600; cursor: pointer; }
+      input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: #c8283c; }
       small { display: block; font-size: 12px; font-weight: 400; }
     </style>
   </head>
@@ -16,6 +18,7 @@
     <h1><img src="icons/32.png" width="24" height="24" alt="" />Pack this book</h1>
     <button value="epub">Save as EPUB<small>Best for e-readers</small></button>
     <button value="pdf">Save as PDF<small>Opens the print window</small></button>
+    <label><input type="checkbox" id="briefs" /><span>Add AI chapter briefs<small>Takes longer. Runs on your computer.</small></span></label>
     <script src="popup.js"></script>
   </body>
 </html>

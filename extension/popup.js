@@ -5,8 +5,8 @@ for (const button of document.querySelectorAll('button')) {
     try {
       await chrome.scripting.executeScript({
         target,
-        func: (format) => (globalThis.bindleFormat = format),
-        args: [button.value],
+        func: (options) => (globalThis.bindleOptions = options),
+        args: [{ format: button.value, briefs: document.querySelector('#briefs').checked }],
       });
       await chrome.scripting.executeScript({ target, files: ['bindle.js'] });
       window.close();
