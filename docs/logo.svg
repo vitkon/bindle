@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bindle: a book bundled in a red bandana, hanging from a stick">
+  <path d="M6 44 122 12" stroke="#a9662f" stroke-width="10" stroke-linecap="round"/>
+  <g transform="rotate(-6 64 30)">
+    <path d="M62 36C44 34 30 24 32 14c12-4 26 4 32 20C70 18 84 10 96 14c2 10-14 20-30 22z" fill="#9c1b2e"/>
+    <path d="M64 30c18 8 38 22 38 34v48a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10V64c0-12 20-26 38-34z" fill="#c8283c"/>
+    <path d="M36 104h66v8a10 10 0 0 1-10 10H36a9 9 0 0 1 0-18z" fill="#fff"/>
+    <path d="M40 113h62" stroke="#b9c6df" stroke-width="3"/>
+    <path d="M26 112V64c0-6 5-12 12-18v58a10 10 0 0 0-12 8z" fill="#9c1b2e"/>
+    <g fill="#fff"><circle cx="66" cy="56" r="5"/><circle cx="52" cy="72" r="5"/><circle cx="80" cy="72" r="5"/><circle cx="66" cy="88" r="5"/></g>
+    <circle cx="64" cy="33" r="9" fill="#c8283c" stroke="#9c1b2e" stroke-width="3"/>
+  </g>
+</svg>

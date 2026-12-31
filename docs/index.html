@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bindle: pack a book for your e-reader</title>
+    <meta name="description" content="A small Chrome extension that packs the O'Reilly book you have open into an EPUB or PDF for your own e-reader." />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Hepta+Slab:wght@600;800&display=swap" />
+    <style>
+      :root { --ink: #1d2b4f; --red: #c8283c; --deep: #9c1b2e; --wood: #a9662f; --sky: #dfe7f5; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 1.125rem/1.6 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); background: #fff; }
+      h1, h2 { font-family: 'Hepta Slab', Rockwell, serif; line-height: 1.1; text-wrap: balance; }
+      h1 { margin: 0 0 1.25rem; font-size: clamp(2.6rem, 7vw, 5rem); font-weight: 800; letter-spacing: -0.03em; }
+      h2 { margin: 0 0 1rem; font-size: clamp(1.6rem, 3.5vw, 2.25rem); font-weight: 600; letter-spacing: -0.015em; }
+      p { margin: 0 0 1rem; max-width: 62ch; }
+      a { color: var(--deep); text-underline-offset: 0.2em; }
+      a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+      .wrap { max-width: 68rem; margin-inline: auto; padding-inline: 1.5rem; }
+
+      .hero { position: relative; overflow: hidden; background: var(--sky); }
+      .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 2rem; padding-block: 11rem 5rem; }
+      .stick { position: absolute; left: -5%; top: 4.5rem; width: 110%; height: 1.1rem; border-radius: 1rem; background: var(--wood); transform: rotate(-2deg); }
+      .bundle { position: relative; width: min(100%, 23rem); margin-top: -13.4rem; justify-self: center; transform-origin: 50% 8%; animation: settle 1.8s ease-out; }
+      .bundle svg { display: block; width: 100%; }
+      @keyframes settle { 0% { transform: rotate(9deg); } 30% { transform: rotate(-6deg); } 60% { transform: rotate(3deg); } 80% { transform: rotate(-1deg); } }
+      @media (prefers-reduced-motion: reduce) { .bundle { animation: none; } }
+      .button { display: inline-block; margin: 0.75rem 1.25rem 0 0; padding: 0.8rem 1.3rem; border-radius: 0.4rem; background: var(--red); color: #fff; font-weight: 700; text-decoration: none; }
+      .button:hover { background: var(--deep); }
+
+      section { padding-block: 4.5rem; }
+      section + section { padding-top: 0; }
+      ol { margin: 0; padding: 0 0 0 1.4em; max-width: 62ch; }
+      li { padding-left: 0.4em; margin-bottom: 0.75rem; }
+      li::marker { font-family: 'Hepta Slab', serif; font-weight: 800; color: var(--red); }
+      code { padding: 0.1em 0.35em; border-radius: 0.25em; background: var(--sky); font-size: 0.95em; }
+      .scroll { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { padding: 0.8rem 1rem 0.8rem 0; text-align: left; vertical-align: top; border-bottom: 2px solid var(--sky); }
+      thead th { font-family: 'Hepta Slab', serif; }
+
+      /* the bandana: dots with a solid hem */
+      .bandana { background: radial-gradient(circle, #fff 0 0.32rem, transparent 0.36rem) 0 0 / 2.5rem 2.5rem, var(--red); padding: 3rem 0; }
+      .bandana .wrap > div { padding: 2rem; background: var(--deep); color: #fff; border-radius: 0.4rem; }
+      .bandana p:last-child { margin: 0; }
+      footer { padding-block: 2.5rem; }
+      footer p { margin: 0; }
+
+      @media (max-width: 46rem) {
+        .hero .wrap { grid-template-columns: 1fr; padding-block: 5rem 3rem; }
+        .bundle { grid-row: 1; width: 13rem; margin-top: -5.6rem; }
+        .stick { top: 3.4rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="stick"></div>
+      <div class="wrap">
+        <div>
+          <h1>Pack your book and go.</h1>
+          <p>Bindle is a small Chrome extension. Open an O'Reilly book you have access to, press the button, and take it with you as an EPUB or PDF.</p>
+          <a class="button" href="https://github.com/vitkon/bindle/archive/refs/heads/main.zip">Download Bindle</a>
+          <a href="https://github.com/vitkon/bindle">See the code on GitHub</a>
+        </div>
+        <div class="bundle">
+          <svg viewBox="16 0 96 128" aria-hidden="true">
+            <path d="M62 36C44 34 30 24 32 14c12-4 26 4 32 20C70 18 84 10 96 14c2 10-14 20-30 22z" fill="#9c1b2e"/>
+            <path d="M64 30c18 8 38 22 38 34v48a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10V64c0-12 20-26 38-34z" fill="#c8283c"/>
+            <path d="M36 104h66v8a10 10 0 0 1-10 10H36a9 9 0 0 1 0-18z" fill="#fff"/>
+            <path d="M38 110h64M38 116h62" stroke="#b9c6df" stroke-width="1.5"/>
+            <path d="M26 112V64c0-6 5-12 12-18v58a10 10 0 0 0-12 8z" fill="#9c1b2e"/>
+            <g fill="#fff"><circle cx="66" cy="52" r="3"/><circle cx="54" cy="62" r="3"/><circle cx="78" cy="62" r="3"/><circle cx="66" cy="72" r="3"/><circle cx="54" cy="82" r="3"/><circle cx="78" cy="82" r="3"/><circle cx="90" cy="72" r="3"/><circle cx="90" cy="92" r="3"/><circle cx="66" cy="92" r="3"/></g>
+            <circle cx="64" cy="33" r="8" fill="#c8283c" stroke="#9c1b2e" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="wrap">
+        <h2>Set it up once</h2>
+        <ol>
+          <li>Download Bindle and unzip it somewhere it can stay.</li>
+          <li>Go to <code>chrome://extensions</code> and turn on Developer mode.</li>
+          <li>Choose Load unpacked and pick the <code>extension</code> folder.</li>
+          <li>Sign in to O'Reilly, open a book, and press the Bindle button.</li>
+        </ol>
+      </section>
+
+      <section class="wrap">
+        <h2>Which format to pick</h2>
+        <div class="scroll" tabindex="0" role="region" aria-label="Format comparison">
+          <table>
+            <thead><tr><td></td><th scope="col">EPUB</th><th scope="col">PDF</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Good for</th><td>E-readers and phones</td><td>Tablets, laptops and paper</td></tr>
+              <tr><th scope="row">Text</th><td>Resizes to fit your screen</td><td>Fixed pages</td></tr>
+              <tr><th scope="row">How it saves</th><td>Straight to your downloads</td><td>Choose Save as PDF in the print window</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <h2>What happens when you press it</h2>
+        <p>Bindle runs inside the tab you have open, so it uses the sign-in you already have. It never reads or stores your password or cookies, and nothing goes to any other server.</p>
+        <p>It collects the book's chapters, images, fonts and styles, fixes the links between chapters, and packs everything on your computer. If any part is missing or cut short, it stops and tells you why, so you never end up with half a book.</p>
+      </section>
+
+      <div class="bandana">
+        <div class="wrap">
+          <div>
+            <h2>Before you use it</h2>
+            <p>You need an active O'Reilly subscription. Their terms may not allow saving copies this way, and automated downloading could put your account at risk, so read them first.</p>
+            <p>Bindle is for your own reading. Please don't share the files. The books belong to their authors and publishers.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="wrap">
+      <p>Bindle is an independent project and is not affiliated with or endorsed by O'Reilly Media.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bindle</title>
+    <style>
+      body { width: 216px; margin: 0; padding: 16px; font: 14px/1.4 system-ui; color: #1d2b4f; background: #fff; }
+      h1 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16px; }
+      button { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 0; border-radius: 6px; font: inherit; font-weight: 600; text-align: left; cursor: pointer; color: #fff; background: #c8283c; }
+      button + button { color: #1d2b4f; background: #dfe7f5; }
+      button:focus-visible { outline: 3px solid #1d2b4f; outline-offset: 2px; }
+      small { display: block; font-size: 12px; font-weight: 400; }
+    </style>
+  </head>
+  <body>
+    <h1><img src="icons/32.png" width="24" height="24" alt="" />Pack this book</h1>
+    <button value="epub">Save as EPUB<small>Best for e-readers</small></button>
+    <button value="pdf">Save as PDF<small>Opens the print window</small></button>
+    <script src="popup.js"></script>
+  </body>
+</html>
