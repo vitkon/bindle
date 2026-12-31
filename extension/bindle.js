@@ -188,7 +188,7 @@ void (async () => {
       }
       const style = doc.createElement('style');
       style.textContent =
-        '@page{margin:18mm 16mm;@top-center{content:""}@bottom-center{content:counter(page)}}.bindle-chapter{break-before:page}.bindle-chapter:first-child{break-before:auto}img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}';
+        '@page{margin:25mm;@top-center{content:""}@bottom-center{content:counter(page)}}.bindle-chapter{break-before:page}.bindle-chapter:first-child{break-before:auto}img,svg{max-width:100%;height:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}';
       doc.head.append(style);
 
       for (const file of chapters) {

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bindle",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Pack the O'Reilly book you have open into an EPUB or PDF for your own e-reader. Not affiliated with O'Reilly Media.",
   "permissions": ["activeTab", "scripting"],
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
