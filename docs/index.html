@@ -42,6 +42,11 @@
       th, td { padding: 0.8rem 1rem 0.8rem 0; text-align: left; vertical-align: top; border-bottom: 2px solid var(--sky); }
       thead th { font-family: 'Hepta Slab', serif; }
 
+      .brief { max-width: 38rem; margin: 1.5rem 0; padding: 1.5rem; border: 2px solid var(--ink); }
+      .brief ul { margin: 0 0 1rem; padding-left: 1.4em; }
+      .brief li { margin-bottom: 0.25rem; }
+      .brief p:last-child { margin: 0; font-size: 0.95rem; }
+
       /* the bandana: dots with a solid hem */
       .bandana { background: radial-gradient(circle, #fff 0 0.32rem, transparent 0.36rem) 0 0 / 2.5rem 2.5rem, var(--red); padding: 3rem 0; }
       .bandana .wrap > div { padding: 2rem; background: var(--deep); color: #fff; border-radius: 0.4rem; }
@@ -107,8 +112,27 @@
       </section>
 
       <section class="wrap">
+        <h2>Know what a chapter is about first</h2>
+        <p>Tick Add AI chapter briefs, and each chapter opens with a short brief like this one, written for a test chapter about message queues.</p>
+        <div class="brief" role="group" aria-label="Example brief">
+          <p><strong>Before you read</strong></p>
+          <p>This chapter explains how queues can mask underlying system problems and explores strategies for handling overloaded systems.</p>
+          <p><strong>You'll be able to</strong></p>
+          <ul>
+            <li>Explain how queues can hide system slowness.</li>
+            <li>Describe backpressure's role in managing queue overflow.</li>
+            <li>Identify load shedding as a strategy for handling excessive load.</li>
+          </ul>
+          <p><strong>Key terms:</strong> Backpressure, Load shedding, Retry budget, Message age</p>
+          <p><strong>Reading time:</strong> about 3 min</p>
+          <p>Written by AI from this chapter. It may contain mistakes.</p>
+        </div>
+        <p>Chrome's own AI model writes the briefs on your computer, so the book's text isn't sent to an AI service. Chrome downloads the model once, about 4 GB, and it needs a fairly powerful computer. <a href="https://github.com/vitkon/bindle#add-chapter-briefs">See what you need</a>.</p>
+      </section>
+
+      <section class="wrap">
         <h2>What happens when you press it</h2>
-        <p>Bindle runs inside the tab you have open, so it uses the sign-in you already have. It never reads or stores your password or cookies, and nothing goes to any other server.</p>
+        <p>Bindle runs inside the tab you have open, so it uses the sign-in you already have. It never reads or stores your password or cookies, and the book isn't sent anywhere else.</p>
         <p>It collects the book's chapters, images, fonts and styles, fixes the links between chapters, and packs everything on your computer. If any part is missing or cut short, it stops and tells you why, so you never end up with half a book.</p>
       </section>
 

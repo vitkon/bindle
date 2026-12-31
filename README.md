@@ -2,11 +2,11 @@
 
 # Bindle
 
-Bindle is a small Chrome extension that packs the O'Reilly book you have open into an EPUB or PDF, so you can read it on your own e-reader.
+Bindle is a small Chrome extension that packs the O'Reilly book you have open into an EPUB or PDF, so you can read it on your own e-reader. It can also add a short AI-written brief to the start of each chapter.
 
 [Download Bindle](https://github.com/vitkon/bindle/releases/latest/download/bindle.zip) or see the [project page](https://vitkon.github.io/bindle/).
 
-<img src="docs/popup.png" width="248" alt="Bindle's menu, with two buttons: Save as EPUB, best for e-readers, and Save as PDF, which opens the print window">
+<img src="docs/popup.png" width="248" alt="Bindle's menu, with two buttons, Save as EPUB and Save as PDF, and a checkbox, Add AI chapter briefs">
 
 ## Before you use it
 
@@ -43,9 +43,20 @@ It should also work in Edge, Brave and other Chromium browsers, but it has only 
 
 To read an EPUB on a Kindle, use Amazon's [Send to Kindle](https://www.amazon.com/sendtokindle).
 
+## Add chapter briefs
+
+Tick **Add AI chapter briefs** before you pick a format. Each chapter then opens with a short summary, what you'll be able to do after reading it, key terms and the reading time. Covers, indexes and very short pages don't get one.
+
+- **The first time,** Chrome asks to download its own AI model, Gemini Nano. It is about 4 GB and comes from Google.
+- **What you need:** a recent desktop Chrome, 22 GB of free disk space, and either 16 GB of memory or a graphics card with more than 4 GB. These are [Chrome's requirements](https://developer.chrome.com/docs/ai/get-started#required_hardware).
+- **Languages:** English, French, German, Japanese and Spanish. The headings stay in English.
+- **Time:** on a recent Mac, about 5 seconds for a short chapter and 30 to 40 for a very long one.
+
+Briefs are written by a small AI model and can be wrong, so treat them as a preview and not a replacement for the chapter.
+
 ## If something goes wrong
 
-If any file fails, Bindle saves nothing and tells you why.
+If any of the book's files fails, Bindle saves nothing and tells you why. If only a brief fails, you still get the whole book, and Bindle tells you how many briefs are missing.
 
 | Message | What to do |
 | --- | --- |
@@ -53,6 +64,7 @@ If any file fails, Bindle saves nothing and tells you why.
 | Cut short | O'Reilly sent a preview, not the full chapter. Check that you are signed in and your subscription is active. |
 | No EPUB files for this title | O'Reilly doesn't offer this title as an EPUB, so Bindle can't save it. |
 | O'Reilly returned 403 or 429 | O'Reilly refused the request. Wait before you try again. |
+| Chrome's built-in AI can't write briefs | Your computer, Chrome version or the book's language isn't supported. You can save without briefs. |
 
 For anything else, [open an issue](https://github.com/vitkon/bindle/issues) with the message and the book's link. Don't attach book files.
 
@@ -60,11 +72,13 @@ For anything else, [open an issue](https://github.com/vitkon/bindle/issues) with
 
 Bindle talks only to O'Reilly, from the tab you have open. It uses the sign-in you already have and never reads or stores your password or cookies. It has no analytics.
 
+Chapter briefs are written on your computer by Chrome's own AI model, so the book's text isn't sent to an AI service. Chrome downloads the model from Google the first time.
+
 It asks Chrome for two permissions: `activeTab`, to work in the tab where you press the button, and `scripting`, to run there. It can't see your other tabs.
 
 ## How it works
 
-O'Reilly's API lists a book's original EPUB files. [`extension/bindle.js`](extension/bindle.js) downloads them and points the links between chapters at the local copies. For an EPUB it converts the chapters to XHTML and zips everything. For a PDF it lays the chapters out in a hidden frame and prints it. There are no dependencies and no build step.
+O'Reilly's API lists a book's original EPUB files. [`extension/bindle.js`](extension/bindle.js) downloads them and points the links between chapters at the local copies. For an EPUB it converts the chapters to XHTML and zips everything. For a PDF it lays the chapters out in a hidden frame and prints it. Briefs come from Chrome's built-in [Prompt API](https://developer.chrome.com/docs/ai/prompt-api). There are no dependencies and no build step.
 
 ## Test
 

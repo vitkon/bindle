@@ -259,7 +259,7 @@ void (async () => {
       // Chrome only starts the download after a click on this page.
       const choice = await ask(
         status,
-        "Chapter briefs use Chrome's own AI model, which runs on your computer. Chrome needs to download it once. It takes several GB.",
+        "Chapter briefs use Chrome's own AI model, which runs on your computer. Chrome needs to download it once. It's about 4 GB.",
         ['Download and continue', 'Save without briefs', 'Cancel'],
       );
       if (choice > 0) return choice === 1 ? null : undefined;
