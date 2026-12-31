@@ -2,34 +2,69 @@
 
 # Bindle
 
-A small Chrome extension that packs the O'Reilly book you have open into an EPUB or PDF for your own e-reader. It has no dependencies and no build step.
+Bindle is a small Chrome extension that packs the O'Reilly book you have open into an EPUB or PDF, so you can read it on your own e-reader.
 
-You need an active O'Reilly subscription. O'Reilly's terms may not allow this, and automated downloading could put your account at risk, so check them first. Keep the files to yourself.
+[Download Bindle](https://github.com/vitkon/bindle/releases/latest/download/bindle.zip) or see the [project page](https://vitkon.github.io/bindle/).
+
+<img src="docs/popup.png" width="248" alt="Bindle's menu, with two buttons: Save as EPUB, best for e-readers, and Save as PDF, which opens the print window">
+
+## Before you use it
+
+- You need an active O'Reilly subscription. Bindle can only save books your account can already open.
+- O'Reilly's terms may not allow saving copies this way, and automated downloading could put your account at risk. Read them first and decide for yourself.
+- It is for your own reading. Please don't share the files. The books belong to their authors and publishers.
 
 Bindle is an independent project and is not affiliated with or endorsed by O'Reilly Media.
 
 ## Install
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose the `extension` folder.
-3. Pin Bindle so its button is visible.
+Bindle isn't in the Chrome Web Store, so you load it yourself. It takes about a minute.
 
-Chrome runs the extension from that folder, so keep it where it is.
+1. [Download bindle.zip](https://github.com/vitkon/bindle/releases/latest/download/bindle.zip) and unzip it. You get a folder called `bindle`.
+2. Move that folder somewhere it can stay. Chrome runs the extension from it, so moving or deleting it later breaks Bindle.
+3. Go to `chrome://extensions` in the address bar.
+4. Turn on **Developer mode** at the top right.
+5. Click **Load unpacked** and choose the `bindle` folder.
+6. Click the puzzle-piece icon in the toolbar and pin Bindle.
 
-## Use
+It should also work in Edge, Brave and other Chromium browsers, but it has only been tested in Chrome.
 
-Sign in to learning.oreilly.com, open a book, and press the Bindle button.
+**To update,** replace the contents of the folder with the new version, then press the reload arrow on Bindle's card in `chrome://extensions`.
 
-- **EPUB** goes straight to your downloads. Best for e-readers.
-- **PDF** opens Chrome's print window. Choose **Save as PDF** as the destination.
+**To remove it,** click **Remove** on the same card and delete the folder.
 
-If any file fails or comes back cut short, nothing is saved and you see the reason.
+## Save a book
+
+1. Sign in at [learning.oreilly.com](https://learning.oreilly.com) and open a book.
+2. Press the Bindle button and pick a format:
+   - **EPUB** goes straight to your downloads. It is best for e-readers, because the text resizes to fit the screen.
+   - **PDF** opens Chrome's print window. Choose **Save as PDF** as the destination. Long books can take a while to appear.
+3. Keep the tab open until it finishes. The bottom right corner shows progress.
+
+To read an EPUB on a Kindle, use Amazon's [Send to Kindle](https://www.amazon.com/sendtokindle).
+
+## If something goes wrong
+
+If any file fails, Bindle saves nothing and tells you why.
+
+| Message | What to do |
+| --- | --- |
+| Sign in and open a book | You are signed out, or the tab isn't showing a book. |
+| Cut short | O'Reilly sent a preview, not the full chapter. Check that you are signed in and your subscription is active. |
+| No EPUB files for this title | O'Reilly doesn't offer this title as an EPUB, so Bindle can't save it. |
+| O'Reilly returned 403 or 429 | O'Reilly refused the request. Wait before you try again. |
+
+For anything else, [open an issue](https://github.com/vitkon/bindle/issues) with the message and the book's link. Don't attach book files.
+
+## Privacy
+
+Bindle talks only to O'Reilly, from the tab you have open. It uses the sign-in you already have and never reads or stores your password or cookies. It has no analytics.
+
+It asks Chrome for two permissions: `activeTab`, to work in the tab where you press the button, and `scripting`, to run there. It can't see your other tabs.
 
 ## How it works
 
-O'Reilly's API lists a book's original EPUB files. `extension/bindle.js` runs in the open tab, so it uses your sign-in and never reads or stores cookies. It downloads the files and points the links between chapters at the local copies. For an EPUB it converts the chapters to XHTML and zips everything. For a PDF it lays the chapters out in a hidden frame and prints it.
-
-It only works in Chromium browsers, one book at a time.
+O'Reilly's API lists a book's original EPUB files. [`extension/bindle.js`](extension/bindle.js) downloads them and points the links between chapters at the local copies. For an EPUB it converts the chapters to XHTML and zips everything. For a PDF it lays the chapters out in a hidden frame and prints it. There are no dependencies and no build step.
 
 ## Test
 
@@ -40,5 +75,3 @@ node test.mjs
 ```
 
 Set `CHROME` to the browser's path if it is not in `/Applications`.
-
-The project page is `docs/index.html`.

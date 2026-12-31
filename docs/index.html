@@ -34,6 +34,7 @@
       section + section { padding-top: 0; }
       ol { margin: 0; padding: 0 0 0 1.4em; max-width: 62ch; }
       li { padding-left: 0.4em; margin-bottom: 0.75rem; }
+      .more { margin: 1.5rem 0 0; }
       li::marker { font-family: 'Hepta Slab', serif; font-weight: 800; color: var(--red); }
       code { padding: 0.1em 0.35em; border-radius: 0.25em; background: var(--sky); font-size: 0.95em; }
       .scroll { overflow-x: auto; }
@@ -62,7 +63,7 @@
         <div>
           <h1>Pack your book and go.</h1>
           <p>Bindle is a small Chrome extension. Open an O'Reilly book you have access to, press the button, and take it with you as an EPUB or PDF.</p>
-          <a class="button" href="https://github.com/vitkon/bindle/archive/refs/heads/main.zip">Download Bindle</a>
+          <a class="button" href="https://github.com/vitkon/bindle/releases/latest/download/bindle.zip">Download Bindle</a>
           <a href="https://github.com/vitkon/bindle">See the code on GitHub</a>
         </div>
         <div class="bundle">
@@ -83,11 +84,12 @@
       <section class="wrap">
         <h2>Set it up once</h2>
         <ol>
-          <li>Download Bindle and unzip it somewhere it can stay.</li>
-          <li>Go to <code>chrome://extensions</code> and turn on Developer mode.</li>
-          <li>Choose Load unpacked and pick the <code>extension</code> folder.</li>
+          <li>Download Bindle, unzip it, and move the <code>bindle</code> folder somewhere it can stay.</li>
+          <li>Go to <code>chrome://extensions</code> and turn on Developer mode at the top right.</li>
+          <li>Choose Load unpacked and pick the <code>bindle</code> folder.</li>
           <li>Sign in to O'Reilly, open a book, and press the Bindle button.</li>
         </ol>
+        <p class="more">Stuck, or want to update or remove it? The <a href="https://github.com/vitkon/bindle#install">full instructions</a> are on GitHub.</p>
       </section>
 
       <section class="wrap">
