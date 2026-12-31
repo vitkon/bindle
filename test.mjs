@@ -42,7 +42,7 @@ async function run({ format = 'epub', ai = '', press = 0, truncate = false, brok
     }
     if (path === '/bindle.js') return res.end(readFileSync(new URL('extension/bindle.js', import.meta.url)));
     if (broken && path.endsWith('.png')) return res.writeHead(500).end();
-    if (path === API) return json({ title: 'Turnips: A/B' });
+    if (path === API) return json({ title: 'Turnips: A/B', language: 'de-DE' });
     if (path === `${API}files/`) {
       const at = Number(url.searchParams.get('offset') ?? 0); // two pages, to cover pagination
       return json({
@@ -71,8 +71,10 @@ async function run({ format = 'epub', ai = '', press = 0, truncate = false, brok
         globalThis.LanguageModel = class LanguageModel {
           contextWindow = 3000; // small enough that ch01 has to be read in parts
           static availability = async () => '${ai}'.replace('broken', 'available');
-          static async create({ monitor }) {
-            monitor({ addEventListener: (_, listener) => listener({ loaded: 0.5 }) });
+          static async create({ monitor, initialPrompts: [{ content }] }) {
+            if (!content.includes('answer in German')) throw new Error('wrong language');
+            if ('${ai}' === 'available' && monitor) throw new Error('would report a download');
+            monitor?.({ addEventListener: (_, listener) => listener({ loaded: 0.5 }) });
             return new LanguageModel();
           }
           async clone() { return new LanguageModel(); }
@@ -82,7 +84,7 @@ async function run({ format = 'epub', ai = '', press = 0, truncate = false, brok
             if ('${ai}' === 'broken') throw new Error('model failed');
             if (text.length > 12000) throw new Error('over the context window');
             if (!options) { LanguageModel.parts = (LanguageModel.parts ?? 0) + 1; return 'Turnips are <easy>.'; }
-            return JSON.stringify({ summary: 'Growing <easy> turnips & more, from ' + LanguageModel.parts + ' parts.', learn: ['Sow', 'Thin'], terms: ['mulch', 'bolting'] });
+            return JSON.stringify({ summary: 'Growing <easy> turnips & more, from ' + LanguageModel.parts + ' parts.', learn: ['Sow', 'Thin'], terms: ['\\x60mulch\\x60', 'bolting'] });
           }
         };
         new MutationObserver(() => document.querySelectorAll('#bindle-status button')[${press}]?.click()).observe(document, { childList: true, subtree: true });
