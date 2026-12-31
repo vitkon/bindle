@@ -16,7 +16,7 @@ const book = {
   // Full XHTML with a self-closed anchor and an injected script
   'nav.html': `<?xml version="1.0" encoding="UTF-8"?><html xmlns:epub="http://www.idpf.org/2007/ops" xmlns="http://www.w3.org/1999/xhtml"><head><title>Contents</title><link rel="stylesheet" href="main.css"/></head><body><a id="top"/><nav epub:type="toc"><ol><li><a href="text/ch01.html">One</a></li></ol></nav><script src="/tracker"></script></body></html>`,
   // HTML fragment in a subfolder
-  'text/ch01.html': `<div id="sbo-rt-content"><section epub:type="chapter"><h1>One<br>é</h1><img src="${API}files/assets/a%20b.png" alt=""><a href="/library/view/turnips/123/ch02.html#x">next</a><a href="https://example.com/">out</a><a href="/library/view/other/999/ch02.html">other</a><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>${filler}</section></div>`,
+  'text/ch01.html': `<div id="sbo-rt-content"><section epub:type="chapter"><h1>One<br>é</h1><img src="${API}files/assets/a%20b.png" alt=""><a href="/library/view/turnips/123/ch02.html#x">next</a><a href="https://example.com/">out</a><a href="/library/view/other/999/ch02.html">other</a><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>${filler}<h2>Harvest</h2>${filler}</section></div>`,
   'ch02.html': '<div id="sbo-rt-content"><h1 id="x">Two</h1></div>',
   'main.css': 'p { margin: 0 }',
   'assets/a b.png': png,
@@ -67,10 +67,12 @@ async function run({ format = 'epub', ai = '', press = 0, truncate = false, brok
           return win;
         } });
         globalThis.bindleOptions = { format: '${format}', briefs: ${Boolean(ai)} };
+        const { timeout } = AbortSignal;
+        AbortSignal.timeout = () => timeout.call(AbortSignal, 50);
         // A stand-in for Chrome's built-in model
         globalThis.LanguageModel = class LanguageModel {
-          contextWindow = 3000; // small enough that ch01 has to be read in parts
-          static availability = async () => '${ai}'.replace('broken', 'available');
+          contextWindow = 3000; // small enough that ch01 has to be shortened
+          static availability = async () => '${ai}'.replace(/broken|stuck/, 'available');
           static async create({ monitor, initialPrompts: [{ content }] }) {
             if (!content.includes('answer in German')) throw new Error('wrong language');
             if ('${ai}' === 'available' && monitor) throw new Error('would report a download');
@@ -80,11 +82,13 @@ async function run({ format = 'epub', ai = '', press = 0, truncate = false, brok
           async clone() { return new LanguageModel(); }
           destroy() {}
           async measureContextUsage(text) { return text.length / 4; }
-          async prompt(text, options) {
+          async prompt(text, { signal }) {
+            if ('${ai}' === 'stuck') return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
             if ('${ai}' === 'broken') throw new Error('model failed');
-            if (text.length > 12000) throw new Error('over the context window');
-            if (!options) { LanguageModel.parts = (LanguageModel.parts ?? 0) + 1; return 'Turnips are <easy>.'; }
-            return JSON.stringify({ summary: 'Growing <easy> turnips & more, from ' + LanguageModel.parts + ' parts.', learn: ['Sow', 'Thin'], terms: ['\\x60mulch\\x60', 'bolting'] });
+            if (text.length > 6000) throw new Error('over the context window');
+            if (!text.includes('Harvest')) throw new Error('later sections are missing');
+            LanguageModel.calls = (LanguageModel.calls ?? 0) + 1;
+            return JSON.stringify({ summary: 'Growing <easy> turnips & more, in ' + LanguageModel.calls + ' call.', learn: ['Sow', 'Thin'], terms: ['\\x60mulch\\x60', 'bolting'] });
           }
         };
         new MutationObserver(() => document.querySelectorAll('#bindle-status button')[${press}]?.click()).observe(document, { childList: true, subtree: true });
@@ -105,7 +109,7 @@ async function run({ format = 'epub', ai = '', press = 0, truncate = false, brok
   }
 }
 
-const [ok, pdf, cut, broken, wrong, briefs, briefsPdf, fetched, declined, unsupported, failing] = await Promise.all([
+const [ok, pdf, cut, broken, wrong, briefs, briefsPdf, fetched, declined, unsupported, failing, stuck] = await Promise.all([
   run(),
   run({ format: 'pdf' }),
   run({ truncate: true }),
@@ -117,6 +121,7 @@ const [ok, pdf, cut, broken, wrong, briefs, briefsPdf, fetched, declined, unsupp
   run({ ai: 'downloadable', press: 1 }),
   run({ ai: 'unavailable' }),
   run({ ai: 'broken' }),
+  run({ ai: 'stuck' }),
 ]);
 assert.equal(ok.kind, 'Turnips- A-B.epub', ok.body?.toString().slice(0, 300));
 const dir = mkdtempSync(join(tmpdir(), 'epub-out-'));
@@ -169,14 +174,14 @@ const chapter = (result, path = 'text/ch01.html') => {
 };
 const briefed = chapter(briefs);
 assert.match(briefed, /<body><aside class="bindle-brief"/);
-assert.match(briefed, /Growing &lt;easy&gt; turnips &amp; more, from 2 parts\./);
+assert.match(briefed, /Growing &lt;easy&gt; turnips &amp; more, in 1 call\./);
 assert.match(briefed, /<li>Sow<\/li><li>Thin<\/li>/);
 assert.match(briefed, /mulch, bolting/);
 assert.match(briefed, /Written by AI/);
 assert.doesNotMatch(chapter(briefs, 'ch02.html'), /bindle-brief/, 'short pages get no brief');
 assert.match(chapter(fetched), /bindle-brief/);
-for (const result of [ok, declined, unsupported, failing]) assert.doesNotMatch(chapter(result), /bindle-brief/);
-assert.match(failing.notice, /1 chapter brief\(s\) could not be written/);
+for (const result of [ok, declined, unsupported, failing, stuck]) assert.doesNotMatch(chapter(result), /bindle-brief/);
+for (const { notice } of [failing, stuck]) assert.match(notice, /1 chapter brief\(s\) could not be written/);
 assert.equal(briefs.notice, undefined);
 assert.equal(briefsPdf.kind, 'print');
 assert.equal(briefsPdf.body.toString().match(/bindle-brief/g).length, 1);

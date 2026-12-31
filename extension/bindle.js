@@ -297,37 +297,27 @@ void (async () => {
     },
   };
 
-  async function writeBrief(model, text) {
-    const prompt = async (message, options) => {
-      const session = await model.clone(); // a fresh copy, so chapters don't fill up one conversation
-      try {
-        return await session.prompt(message, options);
-      } finally {
-        session.destroy();
-      }
-    };
+  async function writeBrief(model, sections) {
+    const text = sections.join(' ');
     // Leave room for the instructions and the answer, and a margin for denser passages.
     const sample = text.slice(0, 4000);
     const charsPerToken = sample.length / (await model.measureContextUsage(sample));
-    const limit = Math.max(2000, Math.floor((model.contextWindow - 1500) * charsPerToken * 0.8));
+    const limit = Math.min(12000, Math.floor((model.contextWindow - 1500) * charsPerToken * 0.8));
+    // Reading a whole long chapter takes a minute or more, so use each section's heading and opening lines.
+    const share = Math.floor(limit / sections.length);
+    const source = text.length <= limit ? text : sections.map((section) => section.slice(0, share)).join('\n');
 
-    let source = text;
-    while (source.length > limit) {
-      const notes = [];
-      for (let i = 0; i < source.length; i += limit) {
-        const note = await prompt(
-          `List the main points of this part of a chapter in at most five short sentences.\n\n${source.slice(i, i + limit)}`,
-        );
-        notes.push(note.slice(0, 1500)); // always shorter than its source, so this loop ends
-      }
-      source = notes.join('\n');
+    const session = await model.clone(); // a fresh copy, so chapters don't fill up one conversation
+    try {
+      const brief = await session.prompt(
+        `Write a brief to read before this chapter. "summary": what it covers and why it matters, in one or two sentences. "learn": two to four things the reader will be able to do or explain, each starting with a verb and under 15 words. "terms": up to six key terms from the chapter.\n\n${source}`,
+        { responseConstraint: BRIEF_SCHEMA, signal: AbortSignal.timeout(120_000) },
+      );
+      // The model marks code with backticks, which would show up as plain characters.
+      return { ...JSON.parse(brief.replaceAll('`', '')), minutes: Math.max(1, Math.round(text.split(' ').length / 230)) };
+    } finally {
+      session.destroy();
     }
-    const brief = await prompt(
-      `Write a brief to read before this chapter. "summary": what it covers and why it matters, in one or two sentences. "learn": two to four things the reader will be able to do or explain, each starting with a verb and under 15 words. "terms": up to six key terms from the chapter.\n\n${source}`,
-      { responseConstraint: BRIEF_SCHEMA },
-    );
-    // The model marks code with backticks, which would show up as plain characters.
-    return { ...JSON.parse(brief.replaceAll('`', '')), minutes: Math.max(1, Math.round(text.split(' ').length / 230)) };
   }
 
   // Adds a brief to each real chapter and returns how many could not be written.
@@ -336,17 +326,18 @@ void (async () => {
     for (const file of chapters) {
       const doc = parseChapter(file, book, () => '');
       doc.querySelectorAll('pre, math, style').forEach((el) => el.remove());
-      const text = doc.body.textContent.replace(/\s+/g, ' ').trim();
+      doc.querySelectorAll('h1, h2, h3, h4').forEach((el) => el.before('\f'));
+      const sections = doc.body.textContent.split('\f').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
       const name = `${doc.querySelector('h1')?.textContent.trim() ?? ''}|${file.path.split('/').pop()}`;
       const isMatter =
         /(^|\|)(index|toc|contents|table of contents|cover|title ?page|copyright|dedication|colophon|praise|about the authors?)\b/i;
-      if (text.length > 3000 && !isMatter.test(name)) jobs.push({ file, text });
+      if (sections.join(' ').length > 3000 && !isMatter.test(name)) jobs.push({ file, sections });
     }
     let failed = 0;
-    for (const [i, { file, text }] of jobs.entries()) {
+    for (const [i, { file, sections }] of jobs.entries()) {
       status.textContent = `Writing chapter brief ${i + 1} of ${jobs.length}`;
       try {
-        file.brief = await writeBrief(model, text);
+        file.brief = await writeBrief(model, sections);
       } catch (err) {
         console.warn(`Bindle: no brief for ${file.path}`, err);
         failed++;
@@ -369,7 +360,7 @@ void (async () => {
       el('ul', ...learn.map((item) => el('li', item))),
       ...(terms.length ? [el('p', el('strong', 'Key terms: '), terms.join(', '))] : []),
       el('p', el('strong', 'Reading time: '), `about ${minutes} min`),
-      el('p', el('small', 'Written by AI from this chapter. It may contain mistakes.')),
+      el('p', el('small', 'Written by AI from parts of this chapter. It may contain mistakes.')),
     );
     aside.setAttribute('class', 'bindle-brief');
     aside.setAttribute(

@@ -50,7 +50,7 @@ Tick **Add AI chapter briefs** before you pick a format. Each chapter then opens
 - **The first time,** Chrome asks to download its own AI model, Gemini Nano. It is about 4 GB and comes from Google.
 - **What you need:** a recent desktop Chrome, 22 GB of free disk space, and either 16 GB of memory or a graphics card with more than 4 GB. These are [Chrome's requirements](https://developer.chrome.com/docs/ai/get-started#required_hardware).
 - **Languages:** English, French, German, Japanese and Spanish. The headings stay in English.
-- **Time:** on a recent Mac, about 5 seconds for a short chapter and 30 to 40 for a very long one.
+- **Time:** on a recent Mac, about 5 to 10 seconds a chapter. For long chapters the brief is based on the headings and the first lines of each section, not every word.
 
 Briefs are written by a small AI model and can be wrong, so treat them as a preview and not a replacement for the chapter.
 
